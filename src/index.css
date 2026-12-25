@@ -3,198 +3,425 @@
 
 @custom-variant dark (&:is(.dark *));
 
-body {
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-  font-synthesis: none;
-  text-rendering: optimizeLegibility;
+/*
+ * The page is a wall calendar: a sky (the picture) and a sheet (the printed month).
+ *   phone   sky above sheet, compact controls. Also covers phones held sideways.
+ *   tablet  sky above sheet, with room for the details in one line.
+ *   spread  sky beside sheet. Landscape tablets, desktops, an open iPhone Duo, sideways phones.
+ *   compact spread, but too small to stack a large moon over the date: iPhone Duo and phones.
+ *   short   a sideways phone: compact, with almost no height to spend.
+ */
+@custom-variant phone {
+  @media (max-width: 599px), (orientation: landscape) and (max-height: 480px) {
+    @slot;
+  }
+}
+@custom-variant tablet {
+  @media (min-width: 600px) and (orientation: portrait) {
+    @slot;
+  }
+}
+@custom-variant spread {
+  @media (orientation: landscape) and (min-width: 860px),
+    (orientation: landscape) and (min-width: 560px) and (max-height: 480px) {
+    @slot;
+  }
+}
+@custom-variant compact {
+  @media (orientation: landscape) and (min-width: 860px) and (max-width: 1099px),
+    (orientation: landscape) and (min-width: 860px) and (max-height: 640px),
+    (orientation: landscape) and (min-width: 560px) and (max-height: 480px) {
+    @slot;
+  }
+}
+@custom-variant short {
+  @media (orientation: landscape) and (min-width: 560px) and (max-height: 480px) {
+    @slot;
+  }
 }
 
-/* English mode uses editorial mono; Burmese snippets can opt back into sans via lang attr */
-html[lang="en"] body {
-  font-family: var(--font-mono);
-  font-weight: 500;
-  letter-spacing: 0.015em;
-  font-feature-settings: "tnum" 1, "ss01" 1;
-}
-
-html[lang="en"] :is([lang="my"], [lang="my"] *) {
-  font-family: var(--font-sans);
-  letter-spacing: normal;
-  font-feature-settings: normal;
-}
-
-html[lang="my"] body {
-  line-height: 1.85;
-}
-
+/* ── Ink and paper ───────────────────────────────────────────────────────
+ * Black, white and grey, with red kept for Sundays, Saturdays and holidays as on a printed
+ * calendar. The moon is the only picture. Its sky is always night, in either theme.
+ */
 :root {
-  --background: oklch(0.985 0 0);
-  --foreground: oklch(0.14 0 0);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.14 0 0);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.14 0 0);
-  --primary: oklch(0.21 0 0);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.955 0 0);
-  --secondary-foreground: oklch(0.21 0 0);
-  --muted: oklch(0.955 0 0);
-  --muted-foreground: oklch(0.45 0 0);
-  --accent: oklch(0.94 0 0);
-  --accent-foreground: oklch(0.21 0 0);
-  --destructive: oklch(0.55 0.2 25);
-  --destructive-foreground: oklch(0.5 0.2 25);
-  --border: oklch(0.91 0 0);
-  --input: oklch(0.91 0 0);
-  --ring: oklch(0.55 0 0);
-  --chart-1: oklch(0.55 0.15 55);
-  --chart-2: oklch(0.55 0.12 160);
-  --radius: 0.5rem;
+  color-scheme: light;
 
-  --moon-full: oklch(0.55 0.22 25);
-  --moon-full-text: oklch(0.5 0.2 25);
-  --moon-new: oklch(0.55 0.005 260);
-  --moon-new-text: oklch(0.45 0.005 260);
+  --sky: #0a0a0a;
+  --sheet: #ffffff;
+  --ink: #111111;
+  --ink-soft: #6b6b6b;
+  --rule: #e9e9e9;
+  --wash: #f5f5f5;
+  --selected: #eeeeee;
+  --red: #d01f28;
+  --green: #0e7a4e;
+
+  --moon-lit: var(--sheet);
+  --moon-dark: var(--ink);
+  --moon-line: var(--ink);
 }
 
 .dark {
-  --background: oklch(0.082 0.004 260);
-  --foreground: oklch(0.9 0 0);
-  --card: oklch(0.11 0.004 260);
-  --card-foreground: oklch(0.9 0 0);
-  --popover: oklch(0.12 0.004 260);
-  --popover-foreground: oklch(0.9 0 0);
-  --primary: oklch(0.93 0 0);
-  --primary-foreground: oklch(0.09 0.004 260);
-  --secondary: oklch(0.16 0.004 260);
-  --secondary-foreground: oklch(0.9 0 0);
-  --muted: oklch(0.16 0.004 260);
-  --muted-foreground: oklch(0.61 0.004 260);
-  --accent: oklch(0.14 0.004 260);
-  --accent-foreground: oklch(0.9 0 0);
-  --destructive: oklch(0.55 0.2 25);
-  --destructive-foreground: oklch(0.65 0.22 25);
-  --border: oklch(0.22 0.005 260);
-  --input: oklch(0.2 0.005 260);
-  --ring: oklch(0.45 0.005 260);
-  --chart-1: oklch(0.72 0.15 55);
-  --chart-2: oklch(0.65 0.15 160);
+  color-scheme: dark;
 
-  --moon-full: oklch(0.6 0.22 25);
-  --moon-full-text: oklch(0.65 0.22 25);
-  --moon-new: oklch(0.15 0.005 260);
-  --moon-new-text: oklch(0.45 0.005 260);
+  --sky: #000000;
+  --sheet: #121212;
+  --ink: #f2f2f2;
+  --ink-soft: #9c9c9c;
+  --rule: #262626;
+  --wash: #1c1c1c;
+  --selected: #2a2a2a;
+  --red: #ff6a60;
+  --green: #62d29c;
+
+  --moon-lit: var(--ink);
+  --moon-dark: var(--sheet);
+  --moon-line: #8a8a8a;
+}
+
+/* Everything printed on the sky rather than on the sheet. */
+.almanac-bar,
+.almanac-sky,
+.almanac-details {
+  --sheet: #0a0a0a;
+  --ink: #f5f5f5;
+  --ink-soft: #a3a3a3;
+  --rule: #262626;
+  --wash: #1c1c1c;
+  --selected: #2a2a2a;
+  --red: #ff6a60;
+  --green: #62d29c;
+  color: var(--ink);
+}
+
+/* Matches the layout switch, so `sm:` and the grid below change together. */
+@theme {
+  --breakpoint-sm: 37.5rem;
 }
 
 @theme inline {
-  --font-sans: "MiSans Myanmar", "Geist", system-ui, sans-serif;
-  --font-mono: "Geist Mono", "MiSans Myanmar", monospace;
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --color-card: var(--card);
-  --color-card-foreground: var(--card-foreground);
-  --color-popover: var(--popover);
-  --color-popover-foreground: var(--popover-foreground);
-  --color-primary: var(--primary);
-  --color-primary-foreground: var(--primary-foreground);
-  --color-secondary: var(--secondary);
-  --color-secondary-foreground: var(--secondary-foreground);
-  --color-muted: var(--muted);
-  --color-muted-foreground: var(--muted-foreground);
-  --color-accent: var(--accent);
-  --color-accent-foreground: var(--accent-foreground);
-  --color-destructive: var(--destructive);
-  --color-destructive-foreground: var(--destructive-foreground);
-  --color-border: var(--border);
-  --color-input: var(--input);
-  --color-ring: var(--ring);
-  --color-chart-1: var(--chart-1);
-  --color-chart-2: var(--chart-2);
-  --radius-sm: calc(var(--radius) - 4px);
-  --radius-md: calc(var(--radius) - 2px);
-  --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) + 4px);
+  --font-sans: var(--stack-text);
+
+  --color-sky: var(--sky);
+  --color-sheet: var(--sheet);
+  --color-ink: var(--ink);
+  --color-ink-soft: var(--ink-soft);
+  --color-rule: var(--rule);
+  --color-wash: var(--wash);
+  --color-red: var(--red);
+  --color-green: var(--green);
+  --color-selected: var(--selected);
+
+  /* Type sizes. Nothing a person needs to read goes below --text-note. */
+  --text-note: 0.78125rem;
+  --text-label: 0.875rem;
+  --text-body: 1rem;
+  --text-lead: 1.125rem;
+}
+
+/* ── Script-aware type ───────────────────────────────────────────────────
+ * Burmese stacks consonants below and vowels above the line, so it needs far more leading than
+ * Latin, and it must never be letter-spaced: tracking pulls clusters apart.
+ * Burmese numerals have a body of 0.55em against 0.75em for Latin capitals, hence --num.
+ */
+:root,
+:lang(my) {
+  --stack-text: "MiSans Myanmar", "Geist", system-ui, sans-serif;
+  --leading-text: 1.75;
+  --leading-tight: 1.5;
+  --num: 1;
+  --disc: 1.5;
+  --disc-shift: 0.05;
+}
+
+:lang(en) {
+  --stack-text: "Geist", "MiSans Myanmar", system-ui, sans-serif;
+  --leading-text: 1.45;
+  --leading-tight: 1.2;
+  --num: 0.86;
+  --disc: 1.4;
+  --disc-shift: 0;
 }
 
 @layer base {
   * {
-    @apply border-border outline-ring/50;
+    @apply border-rule;
   }
+
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+    background: var(--sky);
+  }
+
   body {
-    @apply bg-background text-foreground;
-    line-height: 1.65;
+    background: var(--sky);
+    color: var(--ink);
+    font-family: var(--stack-text);
+    font-weight: 400;
+    line-height: var(--leading-text);
+    letter-spacing: 0;
+    font-synthesis: none;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    -webkit-tap-highlight-color: transparent;
   }
 
-  .dark body {
-    background-image: radial-gradient(
-        1100px 440px at 10% -20%,
-        rgb(255 255 255 / 0.045),
-        transparent 55%
-      ), radial-gradient(950px 420px at 95% -30%, rgb(255 255 255 / 0.03), transparent 48%);
-    background-attachment: fixed;
-  }
-}
-
-@layer utilities {
-  .divider-gradient {
-    @apply h-px w-full bg-gradient-to-r from-transparent via-border/55 to-transparent;
+  /* A phrase in the other language brings its own stack. */
+  body [lang] {
+    font-family: var(--stack-text);
   }
 
-  .surface-shell {
-    border: 1px solid color-mix(in oklab, var(--border) 68%, transparent);
-    background: color-mix(in oklab, var(--card) 90%, transparent);
+  button {
+    cursor: pointer;
+    touch-action: manipulation;
   }
 
-  .surface-panel {
-    border: 1px solid color-mix(in oklab, var(--border) 60%, transparent);
-    background: color-mix(in oklab, var(--background) 82%, transparent);
+  :focus-visible {
+    outline: 2px solid var(--ink);
+    outline-offset: 2px;
   }
 
-  .surface-panel-muted {
-    border: 1px solid color-mix(in oklab, var(--border) 48%, transparent);
-    background: color-mix(in oklab, var(--background) 74%, transparent);
-  }
-
-  .kicker-label {
-    letter-spacing: 0.08em;
+  ::selection {
+    background: var(--ink);
+    color: var(--sheet);
   }
 }
 
+/* Titles. The year beside a month drops to the light weight. */
+@utility type-display {
+  font-weight: 700;
+  line-height: var(--leading-tight);
+}
+
+:lang(en) .type-display {
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+/* A date numeral. Set --size; the script decides the optical size. */
+@utility type-numeral {
+  font-weight: 500;
+  font-size: calc(var(--size) * var(--num));
+  line-height: calc(var(--size) * 1.24);
+  font-variant-numeric: lining-nums;
+  white-space: nowrap;
+}
+
+/* ── The moon at rest ───────────────────────────────────────────────── */
+.moon-drift {
+  animation: moon-drift 9s ease-in-out infinite;
+}
+.moon-halo {
+  background: radial-gradient(
+    closest-side,
+    rgb(255 250 235 / 0.26) 48%,
+    rgb(255 250 235 / 0.08) 66%,
+    transparent
+  );
+  animation: moon-breathe 7s ease-in-out infinite;
+}
+.moon-star {
+  animation: moon-twinkle 5.5s ease-in-out var(--delay, 0s) infinite;
+}
+
+@keyframes moon-drift {
+  0%,
+  100% {
+    transform: translateY(-1.5%);
+  }
+  50% {
+    transform: translateY(1.5%);
+  }
+}
+@keyframes moon-breathe {
+  0%,
+  100% {
+    opacity: 0.55;
+    transform: scale(0.96);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.04);
+  }
+}
+@keyframes moon-twinkle {
+  0%,
+  100% {
+    opacity: 0.12;
+  }
+  50% {
+    opacity: 0.75;
+  }
+}
+
+/* ── The spread ─────────────────────────────────────────────────────── */
+.almanac {
+  /* Everything on screen that is not a week of the month, so weeks can share what is left. */
+  --chrome: 100dvh;
+  display: grid;
+  min-height: 100dvh;
+  overflow-x: clip;
+  grid-template:
+    "bar" auto
+    "sky" auto
+    "sheet" auto
+    "details" 1fr
+    / minmax(0, 1fr);
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom)
+    env(safe-area-inset-left);
+}
+
+.almanac-bar {
+  grid-area: bar;
+}
+.almanac-sky {
+  grid-area: sky;
+}
+.almanac-sheet {
+  grid-area: sheet;
+  container: sheet / inline-size;
+  position: relative; /* above the moon's halo */
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  background: var(--sheet);
+  border-radius: 1.5rem;
+}
+.almanac-details {
+  grid-area: details;
+}
+
+/* Portrait tablets and an open iPhone Duo held upright */
+@media (min-width: 600px) {
+  .almanac {
+    grid-template:
+      "bar" auto
+      "sky" auto
+      "details" auto
+      "sheet" 1fr
+      / minmax(0, 1fr);
+    --chrome: calc(21.5rem + clamp(8.5rem, 22vw, 14rem));
+    padding-inline: calc(0.75rem + env(safe-area-inset-left))
+      calc(0.75rem + env(safe-area-inset-right));
+    padding-bottom: calc(0.75rem + env(safe-area-inset-bottom));
+  }
+}
+
+/* Side by side */
+@media (orientation: landscape) and (min-width: 860px) {
+  .almanac {
+    grid-template:
+      "bar sheet" auto
+      "sky sheet" auto
+      "details sheet" 1fr
+      / clamp(17rem, 30vw, 27rem) minmax(0, 1fr);
+    --chrome: 14rem;
+    padding: calc(0.75rem + env(safe-area-inset-top)) calc(0.75rem + env(safe-area-inset-right))
+      calc(0.75rem + env(safe-area-inset-bottom)) env(safe-area-inset-left);
+    max-width: 112rem;
+    margin-inline: auto;
+  }
+}
+
+@media (orientation: landscape) and (min-width: 560px) and (max-height: 480px) {
+  .almanac {
+    grid-template:
+      "bar sheet" auto
+      "sky sheet" auto
+      "details sheet" 1fr
+      / minmax(15.25rem, 32vw) minmax(0, 1fr);
+    padding: calc(0.375rem + env(safe-area-inset-top)) calc(0.375rem + env(safe-area-inset-right))
+      calc(0.375rem + env(safe-area-inset-bottom)) env(safe-area-inset-left);
+  }
+  .almanac {
+    --chrome: 100dvh;
+  }
+  .almanac-sheet {
+    min-height: calc(100svh - 0.75rem);
+    border-radius: 1.125rem;
+  }
+}
+
+/*
+ * iPhone Duo, partly folded. Safari 27.1 exposes these behind a flag; elsewhere they never match.
+ * Book: sky on the left page, sheet on the right, nothing across the hinge.
+ * Laptop: the phone stands up like a desk calendar, sky on the upright half.
+ */
+@media (horizontal-viewport-segments: 2) {
+  .almanac {
+    grid-template:
+      "bar sheet" auto
+      "sky sheet" auto
+      "details sheet" 1fr
+      / env(viewport-segment-width 0 0, 1fr) minmax(0, 1fr);
+    column-gap: calc(env(viewport-segment-left 1 0, 0px) - env(viewport-segment-right 0 0, 0px));
+    padding-inline: 0 0.75rem;
+  }
+}
+@media (vertical-viewport-segments: 2) {
+  .almanac {
+    grid-template:
+      "bar" auto
+      "sky" 1fr
+      "details" auto
+      "sheet" auto
+      / minmax(0, 1fr);
+    grid-template-rows: 3.5rem 1fr auto calc(100dvh - env(viewport-segment-top 0 1, 50vh));
+    padding: 0 0.75rem 0.75rem;
+  }
+}
+
+/* ── Print: the sheet alone, in ink ─────────────────────────────────── */
 @media print {
   @page {
-    size: A4 portrait;
-    margin: 11mm;
+    size: A4 landscape;
+    margin: 10mm;
   }
 
-  html,
-  body {
-    background: #fff !important;
-    color: #111 !important;
+  html {
+    --sky: #ffffff;
+    --sheet: #ffffff;
+    --ink: #111111;
+    --ink-soft: #5c5c5c;
+    --rule: #cccccc;
+    --selected: transparent;
+    --red: #d01f28;
+    --moon-lit: #ffffff;
+    --moon-dark: #111111;
+    --moon-line: #111111;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
   }
 
-  .dark body {
-    background-image: none !important;
+  .almanac {
+    display: block;
+    min-height: 0;
+    padding: 0;
   }
 
-  * {
-    animation: none !important;
-    transition: none !important;
+  .almanac-bar,
+  .almanac-sky,
+  .almanac-details,
+  [data-print="hide"] {
+    display: none !important;
   }
 
-  [data-slot="tabs-list"],
-  [data-slot="tabs-trigger"],
-  [data-slot="dialog-overlay"],
-  [data-slot="dialog-content"] {
-    box-shadow: none !important;
+  .almanac-sheet {
+    min-height: 175mm;
+    padding: 0;
+    border-radius: 0;
   }
+}
 
-  .divider-gradient {
-    background: linear-gradient(
-      90deg,
-      rgb(113 113 122 / 0),
-      rgb(113 113 122 / 0.65),
-      rgb(113 113 122 / 0)
-    ) !important;
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
   }
 }

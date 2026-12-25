@@ -1,13 +1,19 @@
-import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog"
 import { normalizeSearchInput, tryParseDate } from "@/components/command-palette.utils"
+import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog"
 import type { ViewMode } from "@/hooks/use-calendar-state"
-import { commandItemStagger } from "@/lib/animations"
 import { useI18n } from "@/lib/i18n/context"
 import { VisuallyHidden } from "@radix-ui/react-visually-hidden"
 import { Command } from "cmdk"
-import { motion } from "framer-motion"
-import { CalendarDays, Eye, Globe, Search } from "lucide-react"
-import { useCallback, useState } from "react"
+import {
+  CalendarDays,
+  CalendarRange,
+  Contrast,
+  Grid3x3,
+  Languages,
+  Printer,
+  Search,
+} from "lucide-react"
+import { type ReactNode, useState } from "react"
 
 interface CommandPaletteProps {
   open: boolean
@@ -16,6 +22,8 @@ interface CommandPaletteProps {
   onSetView: (view: ViewMode) => void
   onToday: () => void
   onToggleLocale: () => void
+  onToggleTheme: () => void
+  onPrint: () => void
 }
 
 export function CommandPalette({
@@ -25,180 +33,150 @@ export function CommandPalette({
   onSetView,
   onToday,
   onToggleLocale,
+  onToggleTheme,
+  onPrint,
 }: CommandPaletteProps) {
   const { t, localeCode } = useI18n()
   const [search, setSearch] = useState("")
-  const normalizedSearch = normalizeSearchInput(search)
-  const toggleLocaleLabel = localeCode === "mm" ? "Switch to English" : "မြန်မာသို့ ပြောင်းမည်"
-  const todayLabel = t.ui.today ?? "Today"
-  const monthLabel = t.ui.monthView ?? "Month"
-  const weekLabel = t.ui.weekView ?? "Week"
-  const yearLabel = t.ui.yearView ?? "Year"
-  const searchHint =
-    localeCode === "mm" ? "ဥပမာ: ယနေ့၊ လ၊ ၂၀၂၆-၃-၄" : "Examples: today, month, 2026-03-04"
+  const normalized = normalizeSearchInput(search)
+  const date = tryParseDate(normalized)
+  const hint = localeCode === "mm" ? "ဥပမာ: ယနေ့၊ လ၊ ၂၀၂၆-၃-၄" : "Examples: today, month, 2026-03-04"
 
-  const handleSelect = useCallback(
-    (value: string) => {
-      if (value === "today") {
-        onToday()
-      } else if (value === "month" || value === "week" || value === "year") {
-        onSetView(value)
-      } else if (value === "toggle-locale") {
-        onToggleLocale()
-      } else if (value.startsWith("date:")) {
-        const parts = value.replace("date:", "").split("-")
-        if (parts.length === 3) {
-          onGoToDate(Number(parts[0]), Number(parts[1]), Number(parts[2]))
-        }
-      }
-      setSearch("")
-      onClose()
-    },
-    [onToday, onSetView, onToggleLocale, onGoToDate, onClose],
-  )
-
-  // Try to parse search as a date
-  const parsedDate = tryParseDate(normalizedSearch)
-
-  const itemClass =
-    "flex items-center gap-2.5 px-3 py-2 text-sm leading-relaxed rounded-md cursor-pointer transition-colors text-foreground data-[selected=true]:bg-accent data-[selected=true]:text-accent-foreground"
+  const run = (action: () => void) => () => {
+    onClose()
+    action()
+  }
 
   return (
-    <Dialog open={open} onOpenChange={(o) => !o && onClose()}>
-      <DialogContent
-        className="p-0 gap-0 max-w-md sm:max-w-md overflow-hidden bg-card border-border !top-1/2 !left-1/2 !-translate-x-1/2 !-translate-y-1/2"
-        showCloseButton={false}
-      >
+    <Dialog open={open} onOpenChange={(next) => !next && onClose()}>
+      <DialogContent className="top-[max(0.75rem,12dvh)] max-w-md translate-y-0 gap-0 overflow-hidden p-0">
         <VisuallyHidden>
           <DialogTitle>{t.ui.goToDate}</DialogTitle>
+          <DialogDescription>{hint}</DialogDescription>
         </VisuallyHidden>
-        <VisuallyHidden>
-          <DialogDescription>{searchHint}</DialogDescription>
-        </VisuallyHidden>
-        <Command className="bg-transparent" loop shouldFilter={true}>
-          <div className="border-b border-border">
-            <div className="flex items-center px-3">
-              <Search className="mr-2 h-4 w-4 shrink-0 text-muted-foreground" />
-              <Command.Input
-                value={search}
-                onValueChange={setSearch}
-                placeholder={t.ui.goToDate}
-                className="flex h-12 w-full bg-transparent py-3 text-sm leading-relaxed outline-none placeholder:text-muted-foreground text-foreground"
-              />
-            </div>
-            <p className="px-3 pb-2 text-xs leading-relaxed text-muted-foreground">{searchHint}</p>
+        <Command loop>
+          <div className="flex items-center gap-3 border-b border-rule px-4">
+            <Search strokeWidth={2} className="size-5 shrink-0 text-ink-soft" />
+            <Command.Input
+              value={search}
+              onValueChange={setSearch}
+              placeholder={hint}
+              className="h-14 w-full bg-transparent text-body outline-none placeholder:text-ink-soft"
+            />
           </div>
-          <Command.List className="max-h-[320px] overflow-y-auto p-2">
-            <Command.Empty className="py-8 text-center text-sm text-muted-foreground leading-relaxed">
+          <Command.List className="max-h-[min(24rem,60dvh)] overflow-y-auto overscroll-contain p-2">
+            <Command.Empty className="py-8 text-center text-label text-ink-soft">
               {t.ui.noResults}
             </Command.Empty>
 
-            <motion.div variants={commandItemStagger.container} initial="hidden" animate="visible">
-              {/* Go to parsed date */}
-              {parsedDate && (
-                <Command.Group
-                  heading={t.ui.goToDate}
-                  className="[&_[cmdk-group-heading]]:text-xs [&_[cmdk-group-heading]]:font-semibold [&_[cmdk-group-heading]]:text-muted-foreground [&_[cmdk-group-heading]]:tracking-wide [&_[cmdk-group-heading]]:leading-relaxed [&_[cmdk-group-heading]]:px-3 [&_[cmdk-group-heading]]:py-2"
+            {date && (
+              <PaletteGroup heading={t.ui.goToDate}>
+                <PaletteItem
+                  value={`date:${date.year}-${date.month}-${date.day}`}
+                  keywords={[search, normalized]}
+                  icon={<CalendarDays strokeWidth={2} />}
+                  onSelect={run(() => onGoToDate(date.year, date.month, date.day))}
                 >
-                  <motion.div variants={commandItemStagger.item}>
-                    <Command.Item
-                      value={`date:${parsedDate.year}-${parsedDate.month}-${parsedDate.day}`}
-                      keywords={[
-                        search,
-                        normalizedSearch,
-                        `${parsedDate.year}-${parsedDate.month}-${parsedDate.day}`,
-                        `${parsedDate.year}/${parsedDate.month}/${parsedDate.day}`,
-                        `${parsedDate.year}-${String(parsedDate.month).padStart(2, "0")}-${String(parsedDate.day).padStart(2, "0")}`,
-                      ]}
-                      onSelect={handleSelect}
-                      className={itemClass}
-                    >
-                      <CalendarDays className="h-4 w-4 text-muted-foreground shrink-0" />
-                      {t.gregorianMonths[parsedDate.month - 1]} {t.formatNumber(parsedDate.day)},{" "}
-                      {t.formatNumber(parsedDate.year)}
-                    </Command.Item>
-                  </motion.div>
-                </Command.Group>
-              )}
+                  {t.formatDate(
+                    t.gregorianMonths[date.month - 1] ?? "",
+                    t.formatNumber(date.day),
+                    t.formatNumber(date.year),
+                  )}
+                </PaletteItem>
+              </PaletteGroup>
+            )}
 
-              {/* Quick actions */}
-              <Command.Group
-                heading={t.ui.actions}
-                className="[&_[cmdk-group-heading]]:text-xs [&_[cmdk-group-heading]]:font-semibold [&_[cmdk-group-heading]]:text-muted-foreground [&_[cmdk-group-heading]]:tracking-wide [&_[cmdk-group-heading]]:leading-relaxed [&_[cmdk-group-heading]]:px-3 [&_[cmdk-group-heading]]:py-2"
+            <PaletteGroup heading={t.ui.views}>
+              <PaletteItem
+                value="today"
+                keywords={[t.ui.today ?? "", "now"]}
+                icon={<CalendarDays strokeWidth={2} />}
+                onSelect={run(onToday)}
               >
-                <motion.div variants={commandItemStagger.item}>
-                  <Command.Item
-                    value="today"
-                    keywords={[todayLabel, "today", "now"]}
-                    onSelect={handleSelect}
-                    className={itemClass}
-                  >
-                    <CalendarDays className="h-4 w-4 text-muted-foreground shrink-0" />
-                    {todayLabel}
-                  </Command.Item>
-                </motion.div>
-                <motion.div variants={commandItemStagger.item}>
-                  <Command.Item
-                    value="toggle-locale"
-                    keywords={[
-                      toggleLocaleLabel,
-                      "toggle locale",
-                      "switch language",
-                      "language",
-                      localeCode === "mm" ? "english" : "myanmar",
-                      localeCode === "mm" ? "en" : "mm",
-                    ]}
-                    onSelect={handleSelect}
-                    className={itemClass}
-                  >
-                    <Globe className="h-4 w-4 text-muted-foreground shrink-0" />
-                    {toggleLocaleLabel}
-                  </Command.Item>
-                </motion.div>
-              </Command.Group>
+                {t.ui.today}
+              </PaletteItem>
+              {(["month", "week", "year"] as const).map((view) => (
+                <PaletteItem
+                  key={view}
+                  value={view}
+                  keywords={[t.ui[`${view}View`] ?? ""]}
+                  icon={
+                    view === "week" ? (
+                      <CalendarRange strokeWidth={2} />
+                    ) : (
+                      <Grid3x3 strokeWidth={2} />
+                    )
+                  }
+                  onSelect={run(() => onSetView(view))}
+                >
+                  {t.ui[`${view}View`]}
+                </PaletteItem>
+              ))}
+            </PaletteGroup>
 
-              <Command.Group
-                heading={t.ui.views}
-                className="[&_[cmdk-group-heading]]:text-xs [&_[cmdk-group-heading]]:font-semibold [&_[cmdk-group-heading]]:text-muted-foreground [&_[cmdk-group-heading]]:tracking-wide [&_[cmdk-group-heading]]:leading-relaxed [&_[cmdk-group-heading]]:px-3 [&_[cmdk-group-heading]]:py-2"
+            <PaletteGroup heading={t.ui.actions}>
+              <PaletteItem
+                value="language"
+                keywords={["switch language", "english", "myanmar", "burmese", "မြန်မာ"]}
+                icon={<Languages strokeWidth={2} />}
+                onSelect={run(onToggleLocale)}
               >
-                <motion.div variants={commandItemStagger.item}>
-                  <Command.Item
-                    value="month"
-                    keywords={[monthLabel, "month", "m"]}
-                    onSelect={handleSelect}
-                    className={itemClass}
-                  >
-                    <Eye className="h-4 w-4 text-muted-foreground shrink-0" />
-                    {monthLabel}
-                  </Command.Item>
-                </motion.div>
-                <motion.div variants={commandItemStagger.item}>
-                  <Command.Item
-                    value="week"
-                    keywords={[weekLabel, "week", "w"]}
-                    onSelect={handleSelect}
-                    className={itemClass}
-                  >
-                    <Eye className="h-4 w-4 text-muted-foreground shrink-0" />
-                    {weekLabel}
-                  </Command.Item>
-                </motion.div>
-                <motion.div variants={commandItemStagger.item}>
-                  <Command.Item
-                    value="year"
-                    keywords={[yearLabel, "year", "y"]}
-                    onSelect={handleSelect}
-                    className={itemClass}
-                  >
-                    <Eye className="h-4 w-4 text-muted-foreground shrink-0" />
-                    {yearLabel}
-                  </Command.Item>
-                </motion.div>
-              </Command.Group>
-            </motion.div>
+                <span lang={localeCode === "mm" ? "en" : "my"}>
+                  {localeCode === "mm" ? "Switch to English" : "မြန်မာသို့ ပြောင်းမည်"}
+                </span>
+              </PaletteItem>
+              <PaletteItem
+                value="theme"
+                keywords={[t.ui.lightTheme ?? "", t.ui.darkTheme ?? "", "light", "dark"]}
+                icon={<Contrast strokeWidth={2} />}
+                onSelect={run(onToggleTheme)}
+              >
+                {document.documentElement.classList.contains("dark")
+                  ? t.ui.lightTheme
+                  : t.ui.darkTheme}
+              </PaletteItem>
+              <PaletteItem
+                value="print"
+                keywords={[t.ui.print ?? ""]}
+                icon={<Printer strokeWidth={2} />}
+                onSelect={run(() => setTimeout(onPrint, 250))}
+              >
+                {t.ui.print}
+              </PaletteItem>
+            </PaletteGroup>
           </Command.List>
         </Command>
       </DialogContent>
     </Dialog>
+  )
+}
+
+function PaletteGroup({ heading, children }: { heading: string | undefined; children: ReactNode }) {
+  return (
+    <Command.Group
+      heading={heading}
+      className="[&_[cmdk-group-heading]]:px-3 [&_[cmdk-group-heading]]:pt-2 [&_[cmdk-group-heading]]:pb-1 [&_[cmdk-group-heading]]:text-note [&_[cmdk-group-heading]]:text-ink-soft"
+    >
+      {children}
+    </Command.Group>
+  )
+}
+
+function PaletteItem({
+  icon,
+  children,
+  ...props
+}: { icon: ReactNode; children: ReactNode } & Omit<
+  React.ComponentProps<typeof Command.Item>,
+  "children"
+>) {
+  return (
+    <Command.Item
+      className="flex min-h-11 cursor-pointer items-center gap-3 rounded-xl px-3 text-body data-[selected=true]:bg-wash [&_svg]:size-[1.125rem] [&_svg]:shrink-0 [&_svg]:text-ink-soft"
+      {...props}
+    >
+      {icon}
+      {children}
+    </Command.Item>
   )
 }

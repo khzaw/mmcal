@@ -31,6 +31,11 @@ export function useKeyboardNav({
         return
       }
 
+      // Leave browser shortcuts such as Cmd+T and Cmd+Left alone
+      if (e.metaKey || e.ctrlKey || e.altKey) return
+      // A dialog or popover owns the keyboard while it is open
+      if (document.querySelector('[role="dialog"]') && e.key !== "Escape") return
+
       switch (e.key) {
         case "[":
         case "ArrowLeft":
@@ -48,14 +53,17 @@ export function useKeyboardNav({
           e.preventDefault()
           onToday()
           break
+        case "m":
         case "1":
           e.preventDefault()
           onSetView("month")
           break
+        case "w":
         case "2":
           e.preventDefault()
           onSetView("week")
           break
+        case "y":
         case "3":
           e.preventDefault()
           onSetView("year")

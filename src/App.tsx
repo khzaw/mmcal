@@ -1,281 +1,168 @@
-import { AppHeader } from "@/components/app-header"
+import { AppBar } from "@/components/app-bar"
 import { CalendarGrid } from "@/components/calendar-grid"
-import { CalendarHeader } from "@/components/calendar-header"
-import { DayDetailPanel } from "@/components/day-detail-panel"
-import { ThemeProvider } from "@/components/theme-toggle"
-import { TodayWidget } from "@/components/today-widget"
+import { DayDetails } from "@/components/day-details"
+import { SheetHeader } from "@/components/sheet-header"
+import { SkyPanel } from "@/components/sky-panel"
+import { ThemeProvider, useTheme } from "@/components/theme-toggle"
+import { Segmented } from "@/components/ui/segmented"
 import { WeekView } from "@/components/week-view"
-import { fadeInUp, fadeInUpTransition } from "@/lib/animations"
+import { type ViewMode, useCalendarState } from "@/hooks/use-calendar-state"
+import { useKeyboardNav } from "@/hooks/use-keyboard-nav"
+import { useMediaQuery } from "@/hooks/use-media-query"
+import { useSwipeNav } from "@/hooks/use-swipe-nav"
 import { I18nProvider, useI18n } from "@/lib/i18n/context"
-import { AnimatePresence, motion } from "framer-motion"
+import { writeURLState } from "@/lib/url-state"
+import { isSwipeNavigationEnabled } from "@/lib/view-interactions"
+import { MotionConfig } from "framer-motion"
 import { Suspense, lazy, useCallback, useEffect, useRef, useState } from "react"
 
 const YearView = lazy(() => import("@/components/year-view").then((m) => ({ default: m.YearView })))
 const CommandPalette = lazy(() =>
-  import("@/components/command-palette").then((m) => ({
-    default: m.CommandPalette,
-  })),
+  import("@/components/command-palette").then((m) => ({ default: m.CommandPalette })),
 )
-import { Card, CardContent } from "@/components/ui/card"
-import { Separator } from "@/components/ui/separator"
-import { useCalendarState } from "@/hooks/use-calendar-state"
-import { useKeyboardNav } from "@/hooks/use-keyboard-nav"
-import { useSwipeNav } from "@/hooks/use-swipe-nav"
-import { readURLState, writeURLState } from "@/lib/url-state"
-import {
-  isSwipeNavigationEnabled,
-  shouldHideDetailHero,
-  shouldShowTodayWidget,
-} from "@/lib/view-interactions"
 
 function CalendarApp() {
   const { state, dispatch, todayJdn, todayInfo } = useCalendarState()
   const { t, localeCode, setLocale } = useI18n()
-  const [cmdOpen, setCmdOpen] = useState(false)
+  const { isDark, setTheme } = useTheme()
+  const [searchOpen, setSearchOpen] = useState(false)
   const directionRef = useRef(0)
 
-  // URL state: hydrate on mount
-  useEffect(() => {
-    const urlState = readURLState()
-    if (urlState.year && urlState.month) {
-      dispatch({
-        type: "GO_TO_DATE",
-        year: urlState.year,
-        month: urlState.month,
-        day: urlState.day ?? 1,
-      })
-    }
-    if (urlState.view) {
-      dispatch({ type: "SET_VIEW", view: urlState.view })
-    }
-  }, [dispatch])
+  const day = state.selectedDay ?? todayInfo
+  const { gregorian } = day
+  const showsSelected = gregorian.year === state.year && gregorian.month === state.month
 
-  // URL state: sync on change
   useEffect(() => {
     writeURLState({
       year: state.year,
       month: state.month,
-      day: state.day,
+      day: showsSelected && state.view !== "week" ? gregorian.day : state.day,
       view: state.view,
     })
-  }, [state.year, state.month, state.day, state.view])
-
-  // Counter that increments on explicit navigation — forces infinite list to re-center
-  const [navKey, setNavKey] = useState(0)
+  }, [state.year, state.month, state.day, state.view, showsSelected, gregorian.day])
 
   const handlePrev = useCallback(() => {
     directionRef.current = -1
     dispatch({ type: "PREV" })
-    setNavKey((k) => k + 1)
   }, [dispatch])
 
   const handleNext = useCallback(() => {
     directionRef.current = 1
     dispatch({ type: "NEXT" })
-    setNavKey((k) => k + 1)
   }, [dispatch])
 
   const handleToday = useCallback(() => {
     directionRef.current = 0
     dispatch({ type: "TODAY" })
-    setNavKey((k) => k + 1)
   }, [dispatch])
 
-  const handlePrint = useCallback(() => {
-    window.print()
-  }, [])
+  const handleView = useCallback(
+    (view: ViewMode) => {
+      // Open the week around the day being looked at, not the one last navigated to.
+      if (view === "week" && showsSelected) dispatch({ type: "GO_TO_DATE", ...gregorian })
+      dispatch({ type: "SET_VIEW", view })
+    },
+    [dispatch, showsSelected, gregorian],
+  )
+
+  const handlePrint = useCallback(() => window.print(), [])
 
   useKeyboardNav({
     onPrev: handlePrev,
     onNext: handleNext,
     onToday: handleToday,
-    onSetView: (v) => dispatch({ type: "SET_VIEW", view: v }),
-    onOpenCommandPalette: () => setCmdOpen(true),
-    onEscape: () => {
-      if (cmdOpen) setCmdOpen(false)
-    },
+    onSetView: handleView,
+    onOpenCommandPalette: () => setSearchOpen(true),
+    onEscape: () => setSearchOpen(false),
   })
 
-  // Mobile detection for touch swipe support
-  const [isMobile, setIsMobile] = useState(() => window.matchMedia("(max-width: 767px)").matches)
-  useEffect(() => {
-    const mq = window.matchMedia("(max-width: 767px)")
-    const handler = (e: MediaQueryListEvent) => setIsMobile(e.matches)
-    mq.addEventListener("change", handler)
-    return () => mq.removeEventListener("change", handler)
-  }, [])
-
-  // Swipe / mousewheel navigation
+  const isTouch = useMediaQuery("(pointer: coarse)")
   const swipeRef = useSwipeNav({
     onPrev: handlePrev,
     onNext: handleNext,
     axis: "x",
-    enabled: isSwipeNavigationEnabled(state.view, isMobile),
+    enabled: isSwipeNavigationEnabled(state.view, isTouch),
   })
-  const showTodayWidget = shouldShowTodayWidget(isMobile)
-  const legendDay = state.selectedDay ?? todayInfo
+
+  const viewSwitch = (
+    <Segmented
+      label={t.ui.view ?? "View"}
+      value={state.view}
+      onChange={handleView}
+      options={[
+        { value: "month", label: t.ui.monthView ?? "Month" },
+        { value: "week", label: t.ui.weekView ?? "Week" },
+        { value: "year", label: t.ui.yearView ?? "Year" },
+      ]}
+    />
+  )
+
+  const viewProps = {
+    year: state.year,
+    selectedJdn: state.selectedJdn,
+    todayJdn,
+    onSelectDay: (next: typeof day) => dispatch({ type: "SELECT_DAY", day: next }),
+  }
 
   return (
-    <main className="min-h-screen bg-background flex flex-col">
-      <div className="print:hidden">
-        <AppHeader todayInfo={todayInfo} />
-      </div>
+    <main className="almanac">
+      <AppBar onSearch={() => setSearchOpen(true)} onPrint={handlePrint} viewSwitch={viewSwitch} />
+      <SkyPanel day={day} />
 
-      <div className="max-w-[1440px] mx-auto px-4 md:px-6 py-4 md:py-8 xl:py-12 print:px-0 print:py-0 w-full flex-1 flex flex-col">
-        {/* Calendar Header */}
-        <CalendarHeader
+      <div ref={swipeRef} className="almanac-sheet">
+        <SheetHeader
           year={state.year}
           month={state.month}
           view={state.view}
           onPrev={handlePrev}
           onNext={handleNext}
           onToday={handleToday}
-          onYearChange={(y) => dispatch({ type: "SET_YEAR", year: y })}
-          onMonthChange={(m) => dispatch({ type: "SET_MONTH", month: m })}
-          onViewChange={(v) => dispatch({ type: "SET_VIEW", view: v })}
-          onOpenCommandPalette={() => setCmdOpen(true)}
-          onPrint={handlePrint}
+          atToday={day.jdn === todayJdn && showsSelected}
+          onPick={(year, month) => {
+            directionRef.current = Math.sign((year - state.year) * 12 + month - state.month)
+            dispatch({ type: "SET_YEAR", year })
+            dispatch({ type: "SET_MONTH", month })
+          }}
+          viewSwitch={viewSwitch}
         />
-
-        <div className="mt-5 print:mt-3 flex flex-col lg:flex-row gap-5 print:gap-3 lg:items-start print:items-start">
-          {/* Calendar view — stable min-h prevents footer jumping between 4/5/6 row months */}
-          <div ref={swipeRef} className="flex-1 min-w-0 md:min-h-[640px] print:min-h-0 relative">
-            {state.view === "month" && (
-              <div className="relative z-[2]">
-                <CalendarGrid
-                  year={state.year}
-                  month={state.month}
-                  selectedJdn={state.selectedJdn}
-                  onSelectDay={(day) => dispatch({ type: "SELECT_DAY", day })}
-                  todayJdn={todayJdn}
-                  direction={directionRef.current}
-                />
-              </div>
-            )}
-            {state.view === "week" && (
-              <div className="relative z-[2]">
-                <WeekView
-                  year={state.year}
-                  month={state.month}
-                  day={state.day}
-                  selectedJdn={state.selectedJdn}
-                  onSelectDay={(day) => dispatch({ type: "SELECT_DAY", day })}
-                  todayJdn={todayJdn}
-                  direction={directionRef.current}
-                  vertical={isMobile}
-                  scrollKey={navKey}
-                />
-              </div>
-            )}
-            {state.view === "year" && (
-              <div className="relative z-[2]">
-                <Suspense fallback={null}>
-                  <YearView
-                    year={state.year}
-                    selectedJdn={state.selectedJdn}
-                    todayJdn={todayJdn}
-                    onSelectDay={(day) => dispatch({ type: "SELECT_DAY", day })}
-                    onGoToMonth={(m) => {
-                      dispatch({
-                        type: "SET_MONTH",
-                        month: m,
-                      })
-                      dispatch({
-                        type: "SET_VIEW",
-                        view: "month",
-                      })
-                    }}
-                  />
-                </Suspense>
-              </div>
-            )}
-          </div>
-
-          {/* Day detail sidebar */}
-          <AnimatePresence>
-            {state.view !== "year" && (
-              <motion.div
-                key="sidebar"
-                variants={fadeInUp}
-                initial="initial"
-                animate="animate"
-                exit="exit"
-                transition={fadeInUpTransition}
-                className="lg:w-[380px] print:w-[360px] shrink-0"
-              >
-                <Card className="surface-shell border-0 shadow-none sticky top-4 print:static min-h-[360px] print:min-h-0 rounded-3xl print:bg-card print:shadow-none print:backdrop-blur-none !py-3">
-                  <CardContent className="px-4 pt-1 pb-4 md:px-5 md:pt-1.5 md:pb-5">
-                    {showTodayWidget && (
-                      <div className="print:hidden">
-                        <TodayWidget day={todayInfo} />
-                        <Separator className="my-3" />
-                      </div>
-                    )}
-                    {state.selectedDay ? (
-                      <DayDetailPanel
-                        day={state.selectedDay}
-                        hideHero={shouldHideDetailHero(
-                          state.selectedDay?.jdn ?? null,
-                          todayJdn,
-                          isMobile,
-                        )}
-                      />
-                    ) : (
-                      <p className="text-sm text-muted-foreground text-center py-8">
-                        {t.ui.selectDay}
-                      </p>
-                    )}
-                  </CardContent>
-                </Card>
-              </motion.div>
-            )}
-          </AnimatePresence>
-        </div>
-
-        {/* Sabbath legend */}
-        {state.view !== "year" && (
-          <div className="mt-auto pt-6 pb-6">
-            <Separator className="mb-4" />
-            <p className="mb-2 text-[11px] text-muted-foreground/75">
-              {localeCode === "mm" ? "အညွှန်း" : "Legend"}
-            </p>
-            <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-muted-foreground">
-              <motion.div
-                className="inline-flex items-center gap-1.5"
-                animate={{
-                  opacity: legendDay.sabbath === 1 ? 1 : 0.72,
-                }}
-                transition={{ type: "spring", stiffness: 360, damping: 28, mass: 0.55 }}
-              >
-                <motion.span
-                  className="w-2 h-2 rounded-full bg-destructive inline-block"
-                  animate={{
-                    opacity: legendDay.sabbath === 1 ? [0.78, 0.92, 0.78] : [0.56, 0.7, 0.56],
-                    scale: legendDay.sabbath === 1 ? [0.99, 1.03, 0.99] : [0.99, 1.02, 0.99],
-                  }}
-                  transition={{
-                    duration: 3.1,
-                    repeat: Number.POSITIVE_INFINITY,
-                    ease: "easeInOut",
-                  }}
-                />
-                {t.astro.Sabbath ?? "Sabbath"}
-              </motion.div>
-            </div>
-          </div>
+        {state.view === "month" && (
+          <CalendarGrid {...viewProps} month={state.month} direction={directionRef.current} />
+        )}
+        {state.view === "week" && (
+          <WeekView
+            {...viewProps}
+            month={state.month}
+            day={state.day}
+            direction={directionRef.current}
+          />
+        )}
+        {state.view === "year" && (
+          <Suspense fallback={null}>
+            <YearView
+              {...viewProps}
+              onGoToMonth={(month) => {
+                directionRef.current = 0
+                dispatch({ type: "SET_MONTH", month })
+                dispatch({ type: "SET_VIEW", view: "month" })
+              }}
+            />
+          </Suspense>
         )}
       </div>
 
-      {/* Command palette */}
-      {cmdOpen && (
+      <DayDetails day={day} />
+
+      {searchOpen && (
         <Suspense fallback={null}>
           <CommandPalette
-            open={cmdOpen}
-            onClose={() => setCmdOpen(false)}
+            open={searchOpen}
+            onClose={() => setSearchOpen(false)}
             onGoToDate={(y, m, d) => dispatch({ type: "GO_TO_DATE", year: y, month: m, day: d })}
-            onSetView={(v) => dispatch({ type: "SET_VIEW", view: v })}
+            onSetView={handleView}
             onToday={handleToday}
             onToggleLocale={() => setLocale(localeCode === "mm" ? "en" : "mm")}
+            onToggleTheme={() => setTheme(isDark ? "light" : "dark")}
+            onPrint={handlePrint}
           />
         </Suspense>
       )}
@@ -287,7 +174,9 @@ export function App() {
   return (
     <ThemeProvider>
       <I18nProvider>
-        <CalendarApp />
+        <MotionConfig reducedMotion="user">
+          <CalendarApp />
+        </MotionConfig>
       </I18nProvider>
     </ThemeProvider>
   )

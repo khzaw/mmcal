@@ -1,5 +1,5 @@
-import { describe, expect, it } from "vitest"
 import { normalizeSearchInput, tryParseDate } from "@/components/command-palette.utils"
+import { describe, expect, it } from "vitest"
 
 describe("tryParseDate", () => {
   it("normalizes Myanmar digits to ASCII", () => {
