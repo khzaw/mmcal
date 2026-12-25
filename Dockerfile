@@ -1,11 +1,10 @@
-# Stage 1: Build
-FROM node:22-alpine AS builder
-RUN corepack enable pnpm
+# Stage 1: Build (output is static, so build natively; Bun's JIT crashes under Rosetta)
+FROM --platform=$BUILDPLATFORM oven/bun:1.5.0-alpine AS builder
 WORKDIR /app
-COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
-RUN pnpm install --frozen-lockfile
+COPY package.json bun.lock bunfig.toml ./
+RUN bun install --frozen-lockfile
 COPY . .
-RUN pnpm build
+RUN bun run build
 
 # Stage 2: Serve (~3MB static binary, no runtime deps)
 FROM joseluisq/static-web-server:2-alpine

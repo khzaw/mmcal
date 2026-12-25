@@ -49,10 +49,12 @@ Myanmar calendar with moon phases, traditional holidays, and astrological days â
 | Animations | [Framer Motion](https://motion.dev) |
 | Components | [Radix UI](https://radix-ui.com) + [shadcn/ui](https://ui.shadcn.com) |
 | Command Palette | [cmdk](https://cmdk.paco.me) |
-| Build | [Vite](https://vite.dev) |
+| Build | [Vite](https://vite.dev) + [Bun](https://bun.sh) |
 | Calendar Algorithm | Based on [Cool Emerald's algorithm](https://cool-emerald.blogspot.com/2013/06/algorithm-program-and-calculation-of.html) |
 
 ## Getting Started
+
+Requires [Bun](https://bun.sh) 1.5 or later.
 
 ```bash
 # Clone the repository
@@ -60,16 +62,16 @@ git clone https://github.com/khzaw/mmcal.git
 cd mmcal
 
 # Install dependencies
-pnpm install
+bun install
 
 # Start development server
-pnpm dev
+bun run dev
 
 # Run tests
-pnpm test:run
+bun run test:run
 
 # Build for production
-pnpm build
+bun run build
 ```
 
 ## Keyboard Shortcuts

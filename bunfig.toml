@@ -1,0 +1,7 @@
+[install]
+# Symlinked node_modules like pnpm: one copy per package version, no phantom deps
+linker = "isolated"
+
+[run]
+# Run package binaries (vite, tsc, vitest) on Bun even when Node is installed
+bun = true

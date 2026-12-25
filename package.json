@@ -3,6 +3,7 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
+  "packageManager": "bun@1.5.0",
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
@@ -49,10 +50,8 @@
     "vitest": "^3.0.0",
     "workbox-window": "^7.3.0"
   },
-  "pnpm": {
-    "onlyBuiltDependencies": [
-      "@biomejs/biome",
-      "esbuild"
-    ]
-  }
+  "trustedDependencies": [
+    "@biomejs/biome",
+    "esbuild"
+  ]
 }

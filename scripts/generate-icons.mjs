@@ -1,6 +1,6 @@
 /**
  * Generate PWA icons from favicon design.
- * Run: node scripts/generate-icons.mjs
+ * Run: bun scripts/generate-icons.mjs
  */
 import { writeFileSync } from "node:fs"
 import { deflateSync } from "node:zlib"
