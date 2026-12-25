@@ -1,0 +1,67 @@
+/*
+ * One Burmese family across its whole weight range, paired with Geist for Latin.
+ *   200 the day numeral   300 the year   400 notes   500 dates   600 labels   700 titles
+ *
+ * U+0020 is in the Burmese range so word spaces come from the Burmese face.
+ */
+@font-face {
+  font-family: "MiSans Myanmar";
+  font-style: normal;
+  font-weight: 200;
+  font-display: swap;
+  src: url("./MiSansMyanmar-ExtraLight.woff2") format("woff2");
+  unicode-range: U+0020, U+00A0, U+1000-109F, U+AA60-AA7F, U+A9E0-A9FF;
+}
+
+@font-face {
+  font-family: "MiSans Myanmar";
+  font-style: normal;
+  font-weight: 300;
+  font-display: swap;
+  src: url("./MiSansMyanmar-Light.woff2") format("woff2");
+  unicode-range: U+0020, U+00A0, U+1000-109F, U+AA60-AA7F, U+A9E0-A9FF;
+}
+
+@font-face {
+  font-family: "MiSans Myanmar";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("./MiSansMyanmar-Regular.woff2") format("woff2");
+  unicode-range: U+0020, U+00A0, U+1000-109F, U+AA60-AA7F, U+A9E0-A9FF;
+}
+
+@font-face {
+  font-family: "MiSans Myanmar";
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("./MiSansMyanmar-Medium.woff2") format("woff2");
+  unicode-range: U+0020, U+00A0, U+1000-109F, U+AA60-AA7F, U+A9E0-A9FF;
+}
+
+@font-face {
+  font-family: "MiSans Myanmar";
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("./MiSansMyanmar-Semibold.woff2") format("woff2");
+  unicode-range: U+0020, U+00A0, U+1000-109F, U+AA60-AA7F, U+A9E0-A9FF;
+}
+
+@font-face {
+  font-family: "MiSans Myanmar";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("./MiSansMyanmar-Bold.woff2") format("woff2");
+  unicode-range: U+0020, U+00A0, U+1000-109F, U+AA60-AA7F, U+A9E0-A9FF;
+}
+
+@font-face {
+  font-family: "Geist";
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("./Geist-Latin.woff2") format("woff2");
+}
