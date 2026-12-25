@@ -381,14 +381,18 @@
     margin: 10mm;
   }
 
-  html {
+  :root,
+  :root.dark {
+    color-scheme: light;
     --sky: #ffffff;
     --sheet: #ffffff;
     --ink: #111111;
     --ink-soft: #5c5c5c;
     --rule: #cccccc;
     --selected: transparent;
+    --wash: #ffffff;
     --red: #d01f28;
+    --green: #0e7a4e;
     --moon-lit: #ffffff;
     --moon-dark: #111111;
     --moon-line: #111111;
@@ -397,6 +401,7 @@
   }
 
   .almanac {
+    --chrome: 100dvh;
     display: block;
     min-height: 0;
     padding: 0;
@@ -410,7 +415,8 @@
   }
 
   .almanac-sheet {
-    min-height: 175mm;
+    height: 188mm;
+    min-height: 0;
     padding: 0;
     border-radius: 0;
   }

@@ -80,7 +80,7 @@ export function CalendarGrid({
             animate="rest"
             exit="to"
             transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
-            className="grid flex-1 grid-cols-7 [--row:3.875rem] short:[--row:3.5rem] @min-[560px]/sheet:[--row:4rem] @min-[720px]/sheet:[--row:5rem]"
+            className="grid flex-1 grid-cols-7 [--row:3.875rem] short:[--row:3.5rem] @min-[560px]/sheet:[--row:4rem] @min-[720px]/sheet:[--row:5rem] print:[--row:4rem]!"
             style={{
               // The spare share lets one busy week grow before the page has to scroll.
               gridTemplateRows: `repeat(${weeks}, minmax(max(var(--row), calc((100dvh - var(--chrome)) / ${weeks + 0.7})), auto))`,
@@ -153,7 +153,7 @@ function DayCell({ day, isToday, isSelected, onSelect }: DayCellProps) {
           <span
             className={cn(
               "type-numeral relative leading-[calc(var(--size)*var(--disc))] [--size:1.5rem] short:[--size:1.3125rem]",
-              "@min-[560px]/sheet:[--size:1.75rem] @min-[900px]/sheet:[--size:2rem]",
+              "@min-[560px]/sheet:[--size:1.75rem] @min-[900px]/sheet:[--size:2rem] print:[--size:1.5rem]!",
               isToday ? "text-sheet" : (isHoliday || isWeekend(day.weekday)) && "text-red",
             )}
           >
@@ -183,7 +183,7 @@ function DayCell({ day, isToday, isSelected, onSelect }: DayCellProps) {
         </span>
 
         {/* Wide sheet: everything in words. */}
-        <span className="mt-1 hidden min-w-0 flex-col text-[0.8125rem] leading-[1.65] @min-[720px]/sheet:flex @min-[900px]/sheet:text-label">
+        <span className="mt-1 hidden min-w-0 flex-col text-[0.8125rem] leading-[1.65] @min-[720px]/sheet:flex @min-[900px]/sheet:text-label print:text-[0.8125rem]!">
           <span className={isPrincipalMoon || startsMonth ? "font-medium" : "text-ink-soft"}>
             {startsMonth && `${lunarMonth(day, t)} `}
             <span className="whitespace-nowrap">{lunarDayShort(day, t)}</span>

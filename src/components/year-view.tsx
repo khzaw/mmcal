@@ -29,15 +29,17 @@ export function YearView(props: YearViewProps) {
   return (
     <div className="flex flex-1 flex-col px-4 pt-3 pb-4 @min-[560px]/sheet:px-6">
       <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 pb-3">
-        <Segmented
-          label={t.ui.view ?? "View"}
-          value={layout}
-          onChange={setLayout}
-          options={[
-            { value: "months", label: t.ui.yearMonths ?? "Months" },
-            { value: "moons", label: t.ui.yearMoons ?? "Moons" },
-          ]}
-        />
+        <div data-print="hide">
+          <Segmented
+            label={t.ui.view ?? "View"}
+            value={layout}
+            onChange={setLayout}
+            options={[
+              { value: "months", label: t.ui.yearMonths ?? "Months" },
+              { value: "moons", label: t.ui.yearMoons ?? "Moons" },
+            ]}
+          />
+        </div>
         <p className="flex items-center gap-1.5 text-note text-ink-soft">
           <MoonGlyph phase={1} fortnightDay={15} className="size-3" />
           <span className="mr-3">{t.moonPhases[1]}</span>
