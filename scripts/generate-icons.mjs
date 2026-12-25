@@ -1,5 +1,5 @@
 /**
- * Generate PWA icons from favicon design.
+ * Generate PWA icons to match public/icons/favicon.svg.
  * Run: bun scripts/generate-icons.mjs
  */
 import { writeFileSync } from "node:fs"
@@ -27,35 +27,34 @@ function makeChunk(type, data) {
   return chunk
 }
 
+const NIGHT = [0x0a, 0x0a, 0x0a]
+const SHADE = [0x2c, 0x2c, 0x2c]
+const LIT = [0xf4, 0xf2, 0xee]
+const SAMPLES = 4
+
+/** A first-quarter moon on a full-bleed night, small enough to survive a maskable crop. */
+function colourAt(x, y, size) {
+  const dx = x / size - 0.5
+  const dy = y / size - 0.5
+  if (dx * dx + dy * dy > 0.3 * 0.3) return NIGHT
+  return dx >= 0 ? LIT : SHADE
+}
+
 function createIcon(size) {
   const pixels = new Uint8Array(size * size * 4)
-  const cx = size / 2
-  const cy = size / 2
-  const outerR = size * 0.44
-  const innerR = size * 0.375
 
   for (let y = 0; y < size; y++) {
     for (let x = 0; x < size; x++) {
-      const idx = (y * size + x) * 4
-      const dx = x - cx + 0.5
-      const dy = y - cy + 0.5
-      const dist = Math.sqrt(dx * dx + dy * dy)
-
-      if (dist <= innerR) {
-        // Red moon (#c0392b)
-        pixels[idx] = 0xc0
-        pixels[idx + 1] = 0x39
-        pixels[idx + 2] = 0x2b
-        pixels[idx + 3] = 0xff
-      } else if (dist <= outerR) {
-        // Dark ring (#1a1a2e)
-        pixels[idx] = 0x1a
-        pixels[idx + 1] = 0x1a
-        pixels[idx + 2] = 0x2e
-        pixels[idx + 3] = 0xff
-      } else {
-        pixels[idx + 3] = 0 // transparent
+      const sum = [0, 0, 0]
+      for (let sy = 0; sy < SAMPLES; sy++) {
+        for (let sx = 0; sx < SAMPLES; sx++) {
+          const colour = colourAt(x + (sx + 0.5) / SAMPLES, y + (sy + 0.5) / SAMPLES, size)
+          for (let c = 0; c < 3; c++) sum[c] += colour[c]
+        }
       }
+      const idx = (y * size + x) * 4
+      for (let c = 0; c < 3; c++) pixels[idx + c] = Math.round(sum[c] / SAMPLES ** 2)
+      pixels[idx + 3] = 0xff
     }
   }
 

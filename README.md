@@ -19,10 +19,10 @@ Myanmar calendar with moon phases, traditional holidays, and astrological days �
 
 ![Month view — Myanmar (light)](.github/screenshots/month-mm-light.jpeg)
 ![Month view — Myanmar (dark)](.github/screenshots/month-mm-dark.jpeg)
+![Phones — month and week](.github/screenshots/phone-mm.jpeg)
 ![Week view — Myanmar (light)](.github/screenshots/week-mm-light.jpeg)
 ![Week view — Myanmar (dark)](.github/screenshots/week-mm-dark.jpeg)
 ![Year view — Myanmar (light)](.github/screenshots/year-mm-light.jpeg)
-
 ![Month view — English (dark)](.github/screenshots/month-en-dark.jpeg)
 
 ---
@@ -30,15 +30,17 @@ Myanmar calendar with moon phases, traditional holidays, and astrological days �
 ## Features
 
 - **Month / Week / Year views** — navigate with keyboard shortcuts or swipe
-- **Moon phases** — full moon, new moon, waxing, and waning displayed on every cell
+- **Living moon** — a photographic moon at the true phase of the selected day, waxing and waning as you move between dates
+- **Moon chart** — the whole year as a grid of moons, with holidays ringed
 - **Myanmar holidays** — government holidays, traditional festivals, and notable days
 - **Astrological days** — yatyaza, pyathada, sabbath, mahabote, nakhat, and nagahle
-- **Bilingual** — full Myanmar and English interface with one-click toggle
+- **Burmese first** — typeset for MiSans Myanmar, with a full English interface one click away
 - **Dark mode** — system-aware with manual override
-- **Command palette** — `Cmd+K` to jump to any date or switch views
+- **Search** — `Cmd+K` to jump to any date or switch views
+- **Share cards** — save or share any day as an image
 - **Keyboard navigation** — arrow keys, `T` for today, `M`/`W`/`Y` for views
 - **PWA** — installable, works offline
-- **Responsive** — optimized layouts for mobile, tablet, and desktop
+- **Responsive** — separate layouts for phones, foldables, tablets, and desktops
 
 ## Tech Stack
 
@@ -83,7 +85,7 @@ bun run build
 | `M` | Month view |
 | `W` | Week view |
 | `Y` | Year view |
-| `Cmd+K` | Open command palette |
+| `Cmd+K` | Search |
 
 ## Algorithm
 
@@ -94,6 +96,11 @@ The calendar calculations are based on the [Myanmar Calendar Algorithm](https://
 - Traditional holiday and astrological day lookups
 - Sabbath day calculations
 - Year type classification (common, little watat, big watat)
+
+## Credits
+
+- Moon photograph: [NASA's Scientific Visualization Studio](https://svs.gsfc.nasa.gov/5048)
+- Typefaces: MiSans Myanmar by Xiaomi, and [Geist](https://vercel.com/font) under the [Open Font License](src/fonts/licenses/Geist-OFL.txt)
 
 ## Author
 
